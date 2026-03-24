@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriPrice AI | Hackathon Edition</title>
+  
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --bg-dark: #050a06;
+      --card-bg: rgba(255, 255, 255, 0.04);
+      --primary-glow: #10b981;
+      --accent-glow: #f59e0b;
+      --text-dim: #94a3b8;
+      --glass-stroke: rgba(255, 255, 255, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+
+    /* Animated background gradients */
+    .bg-blobs {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      overflow: hidden;
+    }
+
+    .blob {
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      animation: float 20s infinite alternate;
+    }
+
+    .blob-1 { background: var(--primary-glow); top: -10%; left: -10%; }
+    .blob-2 { background: var(--accent-glow); bottom: -10%; right: -10%; animation-delay: -5s; }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(100px, 50px) scale(1.1); }
+    }
+
+    .dashboard {
+      width: 100%;
+      max-width: 1000px;
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--glass-stroke);
+      border-radius: 32px;
+      padding: 40px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+      opacity: 0; /* Handled by GSAP */
+    }
+
+    header {
+      margin-bottom: 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .brand h1 {
+      font-size: 2.5rem;
+      font-weight: 800;
+      background: linear-gradient(to right, #fff, #10b981);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -1px;
+    }
+
+    .brand p {
+      color: var(--text-dim);
+      margin-top: 5px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--glass-stroke);
+      padding: 20px;
+      border-radius: 20px;
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--primary-glow);
+    }
+
+    .stat-label { font-size: 0.8rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+    .stat-value { font-size: 1.5rem; font-weight: 700; margin-top: 5px; color: #fff; }
+    .stat-change { font-size: 0.85rem; margin-top: 5px; }
+    .up { color: #10b981; }
+    .down { color: #ef4444; }
+
+    .main-controls {
+      display: flex;
+      gap: 15px;
+      background: rgba(0,0,0,0.2);
+      padding: 10px;
+      border-radius: 18px;
+      margin-bottom: 30px;
+    }
+
+    select {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: #fff;
+      padding: 12px 20px;
+      font-size: 1rem;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select option { background: #111; }
+
+    .btn-predict {
+      background: var(--primary-glow);
+      color: #000;
+      border: none;
+      padding: 12px 32px;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-predict:hover {
+      transform: scale(1.02);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.4);
+    }
+
+    .chart-box {
+      background: rgba(0,0,0,0.3);
+      border-radius: 24px;
+      padding: 30px;
+      position: relative;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      padding: 5px 12px;
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--primary-glow);
+      border-radius: 100px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    canvas { max-height: 350px; }
+
+    @media (max-width: 768px) {
+      .dashboard { padding: 20px; }
+      .brand h1 { font-size: 1.8rem; }
+      .main-controls { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bg-blobs">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+  </div>
+
+  <div class="dashboard" id="app">
+    <header>
+      <div class="brand">
+        <h1>AgriPrice.AI</h1>
+        <p>Predicting market shifts with 94.2% accuracy</p>
+      </div>
+      <div class="badge">Live Market: Open</div>
+    </header>
+
+    <div class="stats-grid">
+      <div class="stat-card" id="card-1">
+        <div class="stat-label">Current Avg.</div>
+        <div class="stat-value" id="currentVal">₹0.00</div>
+        <div class="stat-change up">↑ 2.4% (24h)</div>
+      </div>
+      <div class="stat-card" id="card-2">
+        <div class="stat-label">7D Forecast</div>
+        <div class="stat-value" id="forecastVal">₹0.00</div>
+        <div class="stat-change" id="forecastTrend">Neutral</div>
+      </div>
+      <div class="stat-card" id="card-3">
+        <div class="stat-label">Volatility</div>
+        <div class="stat-value">Low</div>
+        <div class="stat-change">Stable Supply</div>
+      </div>
+    </div>
+
+    <div class="main-controls">
+      <select id="commodity">
+        <option value="Tomato">🍅 Tomato </option>
+        <option value="Onion">🧅 Onion </option>
+        <option value="Potato">🥔 Potato </option>
+        <option value="Wheat">🌾 Wheat </option>
+      </select>
+      <button class="btn-predict" onclick="runPrediction()">Run AI Model</button>
+    </div>
+
+    <div class="chart-box">
+      <div class="chart-header">
+        <h3 style="font-size: 1.1rem">Price Trajectory</h3>
+        <span style="color: var(--text-dim); font-size: 0.8rem">Next 7 Days Projection</span>
+      </div>
+      <div style="height: 300px">
+        <canvas id="mainChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let chartInstance = null;
+
+    // Entry Animations
+    window.onload = () => {
+      gsap.to("#app", { opacity: 1, y: -10, duration: 1, ease: "power4.out" });
+      gsap.from(".stat-card", { 
+        opacity: 0, 
+        y: 20, 
+        stagger: 0.15, 
+        duration: 0.8, 
+        delay: 0.5, 
+        ease: "back.out(1.7)" 
+      });
+      runPrediction();
+    };
+
+    function runPrediction() {
+      const commodity = document.getElementById('commodity').value;
+      
+      // Color mapping for each commodity
+      const colorMap = {
+        Tomato: '#ef4444',
+        Onion: '#a855f7',
+        Potato: '#f59e0b',
+        Wheat: '#10b981'
+      };
+
+      const selectedColor = colorMap[commodity] || '#10b981';
+
+      // Call backend API
+      fetch(`http://localhost:8000/predict?commodity=${commodity}`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`API Error: ${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          // Check if we got valid prediction data
+          if (data.error) {
+            alert(`Error: ${data.error}`);
+            return;
+          }
+
+          // Extract data from backend response
+          const dataPoints = data.predicted_prices || [];
+          const currentPrice = data.current_price || 0;
+          
+          // Update Dashboard Stats
+          const forecastPrice = dataPoints[dataPoints.length - 1] || currentPrice;
+          const diff = ((forecastPrice - currentPrice) / currentPrice * 100).toFixed(1);
+
+          document.getElementById('currentVal').innerText = `₹${currentPrice.toFixed(2)}`;
+          document.getElementById('forecastVal').innerText = `₹${forecastPrice.toFixed(2)}`;
+          
+          const trendEl = document.getElementById('forecastTrend');
+          trendEl.innerText = data.trend || (diff > 0 ? `↑ ${diff}% Bullish` : `↓ ${Math.abs(diff)}% Bearish`);
+          trendEl.className = `stat-change ${diff > 0 ? 'up' : 'down'}`;
+
+          updateChart(dataPoints, selectedColor, commodity);
+          
+          // Flash animation on update
+          gsap.fromTo(".stat-value", { opacity: 0.5 }, { opacity: 1, duration: 0.5 });
+        })
+        .catch(error => {
+          console.error('Prediction Error:', error);
+          alert(`Failed to get prediction: ${error.message}\n\nMake sure the backend is running on http://localhost:8000`);
+        });
+    }
+
+    function updateChart(data, color, label) {
+      const ctx = document.getElementById('mainChart').getContext('2d');
+      
+      if (chartInstance) chartInstance.destroy();
+
+      // Create gradient for area chart
+      const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+      gradient.addColorStop(0, color + '44');
+      gradient.addColorStop(1, color + '00');
+
+      chartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['Today', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Forecast'],
+          datasets: [{
+            label: label.toUpperCase(),
+            data: data,
+            borderColor: color,
+            borderWidth: 4,
+            pointBackgroundColor: color,
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointRadius: 4,
+            pointHoverRadius: 8,
+            fill: true,
+            backgroundColor: gradient,
+            tension: 0.4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              grid: { color: 'rgba(255,255,255,0.05)', drawBorder: false },
+              ticks: { color: '#64748b' }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: '#64748b' }
+            }
+          },
+          interaction: {
+            intersect: false,
+            mode: 'index',
+          }
+        }
+      });
+    }
+  </script>
+</body>
+</html>

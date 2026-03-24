@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriPrice | Login to Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            background: linear-gradient(135deg, #1e5f3a 0%, #2b7a4b 100%);
+            padding: 2rem;
+            text-align: center;
+            color: white;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .login-header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .login-header p {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .login-body {
+            padding: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #2c3e50;
+            font-size: 0.9rem;
+        }
+
+        .input-group i {
+            position: absolute;
+            left: 15px;
+            bottom: 15px;
+            color: #a0b8d0;
+            font-size: 1rem;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px 12px 45px;
+            border: 2px solid #e2edf2;
+            border-radius: 12px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2b7a4b;
+            box-shadow: 0 0 0 3px rgba(43, 122, 75, 0.1);
+        }
+
+        .input-group input.error {
+            border-color: #e74c3c;
+        }
+
+        .error-message {
+            color: #e74c3c;
+            font-size: 0.75rem;
+            margin-top: 0.25rem;
+            display: block;
+        }
+
+        .login-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.85rem;
+        }
+
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+
+        .checkbox input {
+            cursor: pointer;
+            width: auto;
+        }
+
+        .forgot-link {
+            color: #2b7a4b;
+            text-decoration: none;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #1e5f3a 0%, #2b7a4b 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(43, 122, 75, 0.3);
+        }
+
+        .login-btn:active {
+            transform: translateY(0);
+        }
+
+        .login-btn.loading {
+            position: relative;
+            color: transparent;
+        }
+
+        .login-btn.loading::after {
+            content: "";
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid white;
+            border-radius: 50%;
+            border-top-color: transparent;
+            animation: spin 0.6s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .demo-credentials {
+            background: #f8fafc;
+            border-radius: 12px;
+            padding: 1rem;
+            margin-top: 1rem;
+            border: 1px solid #e2edf2;
+        }
+
+        .demo-title {
+            font-size: 0.8rem;
+            color: #6c86a3;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .demo-buttons {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .demo-btn {
+            padding: 6px 12px;
+            background: white;
+            border: 1px solid #cbdde6;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #2c3e50;
+        }
+
+        .demo-btn:hover {
+            background: #2b7a4b;
+            color: white;
+            border-color: #2b7a4b;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #e2edf2;
+        }
+
+        .register-link a {
+            color: #2b7a4b;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .alert-error {
+            background: #fee;
+            color: #e74c3c;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            color: #2b7a4b;
+            border-left: 4px solid #2b7a4b;
+        }
+
+        .alert i {
+            font-size: 1.2rem;
+        }
+
+        @media (max-width: 480px) {
+            .login-body {
+                padding: 1.5rem;
+            }
+            .login-header {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h1>Welcome Back</h1>
+                <p>Login to access AgriPrice Dashboard</p>
+            </div>
+            
+            <div class="login-body">
+                <div id="alertMessage"></div>
+                
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label for="email">Email Address</label>
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email" placeholder="Enter your email" autocomplete="email">
+                        <span class="error-message" id="emailError"></span>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="password">Password</label>
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password">
+                        <span class="error-message" id="passwordError"></span>
+                    </div>
+                    
+                    <div class="login-options">
+                        <label class="checkbox">
+                            <input type="checkbox" id="rememberMe"> Remember me
+                        </label>
+                        <a href="#" class="forgot-link" id="forgotPassword">Forgot Password?</a>
+                    </div>
+                    
+                    <button type="submit" class="login-btn" id="loginBtn">
+                        <i class="fas fa-sign-in-alt"></i> Login to Dashboard
+                    </button>
+                </form>
+                
+                <div class="demo-credentials">
+                    <div class="demo-title">
+                        <i class="fas fa-flask"></i> Demo Credentials
+                    </div>
+                    <div class="demo-buttons">
+                        <button class="demo-btn" data-email="admin@agriprice.com" data-password="admin123">
+                            Admin
+                        </button>
+                        <button class="demo-btn" data-email="user@agriprice.com" data-password="user123">
+                            User
+                        </button>
+                        <button class="demo-btn" data-email="analyst@agriprice.com" data-password="analyst123">
+                            Analyst
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="register-link">
+                    Don't have an account? <a href="register.html">Create Account</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const loginBtn = document.getElementById('loginBtn');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const emailError = document.getElementById('emailError');
+        const passwordError = document.getElementById('passwordError');
+        const alertMessage = document.getElementById('alertMessage');
+        const rememberCheckbox = document.getElementById('rememberMe');
+        
+        const demoCredentials = {
+            'admin@agriprice.com': { password: 'admin123', role: 'admin', name: 'Admin User' },
+            'user@agriprice.com': { password: 'user123', role: 'user', name: 'Demo User' },
+            'analyst@agriprice.com': { password: 'analyst123', role: 'analyst', name: 'Analyst User' }
+        };
+        
+        // Check for saved credentials
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedEmail = localStorage.getItem('savedEmail');
+            const savedPassword = localStorage.getItem('savedPassword');
+            const rememberMe = localStorage.getItem('rememberMe') === 'true';
+            
+            if (rememberMe && savedEmail && savedPassword) {
+                emailInput.value = savedEmail;
+                passwordInput.value = savedPassword;
+                rememberCheckbox.checked = true;
+            }
+            
+            // Check if redirected from registration
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('registered') === 'success') {
+                showAlert('Registration successful! Please login with your credentials.', 'success');
+            }
+        });
+        
+        // Demo button handlers
+        document.querySelectorAll('.demo-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const email = btn.getAttribute('data-email');
+                const password = btn.getAttribute('data-password');
+                emailInput.value = email;
+                passwordInput.value = password;
+                validateEmail();
+                validatePassword();
+            });
+        });
+        
+        document.getElementById('forgotPassword').addEventListener('click', (e) => {
+            e.preventDefault();
+            showAlert('Password reset link has been sent to your registered email.', 'success');
+        });
+        
+        emailInput.addEventListener('input', () => validateEmail());
+        passwordInput.addEventListener('input', () => validatePassword());
+        
+        function validateEmail() {
+            const email = emailInput.value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (!email) {
+                emailError.textContent = 'Email is required';
+                emailInput.classList.add('error');
+                return false;
+            } else if (!emailRegex.test(email)) {
+                emailError.textContent = 'Please enter a valid email address';
+                emailInput.classList.add('error');
+                return false;
+            } else {
+                emailError.textContent = '';
+                emailInput.classList.remove('error');
+                return true;
+            }
+        }
+        
+        function validatePassword() {
+            const password = passwordInput.value;
+            
+            if (!password) {
+                passwordError.textContent = 'Password is required';
+                passwordInput.classList.add('error');
+                return false;
+            } else if (password.length < 6) {
+                passwordError.textContent = 'Password must be at least 6 characters';
+                passwordInput.classList.add('error');
+                return false;
+            } else {
+                passwordError.textContent = '';
+                passwordInput.classList.remove('error');
+                return true;
+            }
+        }
+        
+        function validateForm() {
+            return validateEmail() && validatePassword();
+        }
+        
+        function showAlert(message, type) {
+            alertMessage.innerHTML = `
+                <div class="alert alert-${type}">
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            setTimeout(() => {
+                alertMessage.innerHTML = '';
+            }, 5000);
+        }
+        
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            if (!validateForm()) return;
+            
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            
+            loginBtn.classList.add('loading');
+            loginBtn.disabled = true;
+            
+            // Check registered users from localStorage
+            const registeredUsers = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+            const registeredUser = registeredUsers.find(u => u.email === email);
+            
+            setTimeout(() => {
+                let isValid = false;
+                let userData = null;
+                
+                // Check demo credentials first
+                if (demoCredentials[email] && demoCredentials[email].password === password) {
+                    isValid = true;
+                    userData = demoCredentials[email];
+                }
+                // Then check registered users
+                else if (registeredUser && registeredUser.password === password) {
+                    isValid = true;
+                    userData = { name: registeredUser.name, email: registeredUser.email, role: 'user' };
+                }
+                
+                if (isValid) {
+                    const sessionUser = {
+                        email: email,
+                        name: userData.name,
+                        role: userData.role,
+                        loginTime: new Date().toISOString()
+                    };
+                    
+                    sessionStorage.setItem('isLoggedIn', 'true');
+                    sessionStorage.setItem('user', JSON.stringify(sessionUser));
+                    
+                    if (rememberCheckbox.checked) {
+                        localStorage.setItem('savedEmail', email);
+                        localStorage.setItem('savedPassword', password);
+                        localStorage.setItem('rememberMe', 'true');
+                    } else {
+                        localStorage.removeItem('savedEmail');
+                        localStorage.removeItem('savedPassword');
+                        localStorage.setItem('rememberMe', 'false');
+                    }
+                    
+                    showAlert('Login successful! Redirecting to dashboard...', 'success');
+                    
+                    setTimeout(() => {
+                        window.location.href = 'dashboard.html';
+                    }, 1000);
+                } else {
+                    loginBtn.classList.remove('loading');
+                    loginBtn.disabled = false;
+                    
+                    if (!demoCredentials[email] && !registeredUser) {
+                        showAlert('Account not found. Please check your email or create a new account.', 'error');
+                    } else {
+                        showAlert('Invalid password. Please try again.', 'error');
+                    }
+                    passwordInput.classList.add('error');
+                }
+            }, 800);
+        });
+    </script>
+</body>
+</html>

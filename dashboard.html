@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriPrice Dashboard | Agricultural Commodity Price Intelligence</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #f4f7fc;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            color: #1e2a3e;
+        }
+
+        .navbar {
+            background: white;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .nav-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .logo i {
+            font-size: 1.8rem;
+            color: #2b7a4b;
+        }
+        .logo h2 {
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, #1e5f3a, #2b7a4b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+        .nav-link {
+            text-decoration: none;
+            color: #2c3e50;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s;
+        }
+        .nav-link:hover {
+            color: #2b7a4b;
+        }
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: #f8fafc;
+            padding: 0.5rem 1rem;
+            border-radius: 40px;
+        }
+        .user-menu i {
+            font-size: 1.2rem;
+            color: #2b7a4b;
+        }
+        .logout-btn {
+            background: none;
+            border: none;
+            color: #e74c3c;
+            cursor: pointer;
+            font-weight: 500;
+            padding: 5px 10px;
+            border-radius: 20px;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .logout-btn:hover {
+            background: #fee;
+        }
+
+        .dashboard-container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            gap: 1rem;
+        }
+        .title-section h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #1e5f3a, #2b7a4b);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .title-section p {
+            color: #4a627a;
+            margin-top: 6px;
+            font-size: 0.9rem;
+        }
+        .stats-badge {
+            background: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .filters-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px 24px;
+            margin-bottom: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.03);
+            border: 1px solid #e2edf2;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-end;
+        }
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            min-width: 160px;
+            flex: 1;
+        }
+        .filter-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            color: #5b6e8c;
+            margin-bottom: 6px;
+        }
+        select, input {
+            background: #f9fafb;
+            border: 1px solid #cbdde6;
+            border-radius: 14px;
+            padding: 10px 16px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #1f2b3e;
+            width: 100%;
+        }
+        select:focus, input:focus {
+            outline: none;
+            border-color: #2b7a4b;
+        }
+        .btn-reset, .btn-export {
+            background: #eef2f5;
+            border: none;
+            border-radius: 14px;
+            padding: 10px 24px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .btn-export {
+            background: #2b7a4b;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-export:hover {
+            background: #1e5f3a;
+        }
+
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 32px;
+        }
+        .kpi-card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid #e4edf2;
+        }
+        .kpi-title {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #5f7d9c;
+            margin-bottom: 8px;
+        }
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #1b4d2e;
+        }
+
+        .charts-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 28px;
+        }
+        .chart-card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            border: 1px solid #e2ecf0;
+        }
+        .chart-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+            padding-left: 10px;
+            border-left: 4px solid #2b7a4b;
+        }
+        canvas {
+            max-height: 320px;
+            width: 100%;
+        }
+
+        .table-wrapper {
+            background: white;
+            border-radius: 28px;
+            border: 1px solid #e2ecf0;
+            overflow-x: auto;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+        .data-table th {
+            text-align: left;
+            padding: 16px;
+            background: #f8fafc;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+        }
+        .data-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #eef3f7;
+        }
+        .data-table tr:hover {
+            background: #f9fffbf0;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 36px;
+            padding: 20px;
+            font-size: 0.75rem;
+            color: #7b95b0;
+        }
+
+        @media (max-width: 900px) {
+            .charts-row {
+                grid-template-columns: 1fr;
+            }
+            .filters-card {
+                flex-direction: column;
+            }
+            .dashboard-container {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-chart-line"></i>
+                <h2>AgriPrice Dashboard</h2>
+            </div>
+            <div class="nav-links">
+                <a href="dashboard.html" class="nav-link" style="color:#2b7a4b;"><i class="fas fa-chart-bar"></i> Dashboard</a>
+                <div class="user-menu">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">Guest</span>
+                    <button class="logout-btn" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="dashboard-container">
+        <div class="header">
+            <div class="title-section">
+                <h1><i class="fas fa-chart-line"></i> Commodity Price Analytics</h1>
+                <p>Real-time price intelligence across Indian states</p>
+            </div>
+            <div class="stats-badge">
+                <i class="fas fa-database"></i> <span id="totalRecordsSpan">0</span> records
+            </div>
+        </div>
+
+        <div class="filters-card">
+            <div class="filter-group">
+                <label><i class="fas fa-map-marker-alt"></i> State</label>
+                <select id="stateFilter"><option value="ALL">All States</option></select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-apple-alt"></i> Commodity</label>
+                <select id="commodityFilter"><option value="ALL">All Commodities</option></select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-search"></i> Min Price (₹)</label>
+                <input type="number" id="minPriceFilter" placeholder="≥">
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-search"></i> Max Price (₹)</label>
+                <input type="number" id="maxPriceFilter" placeholder="≤">
+            </div>
+            <button class="btn-reset" id="resetFiltersBtn"><i class="fas fa-undo-alt"></i> Reset</button>
+            <button class="btn-export" id="exportBtn"><i class="fas fa-download"></i> Export CSV</button>
+        </div>
+
+        <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-title"><i class="fas fa-charging-station"></i> Avg Modal Price</div><div class="kpi-value" id="avgModalKpi">—</div></div>
+            <div class="kpi-card"><div class="kpi-title"><i class="fas fa-arrow-down"></i> Avg Min Price</div><div class="kpi-value" id="avgMinKpi">—</div></div>
+            <div class="kpi-card"><div class="kpi-title"><i class="fas fa-arrow-up"></i> Avg Max Price</div><div class="kpi-value" id="avgMaxKpi">—</div></div>
+            <div class="kpi-card"><div class="kpi-title"><i class="fas fa-store"></i> Unique States</div><div class="kpi-value" id="uniqueStatesKpi">—</div></div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-bar"></i> Avg Modal Price by Commodity</h3>
+                <canvas id="commodityChart"></canvas>
+            </div>
+            <div class="chart-card">
+                <h3><i class="fas fa-chart-line"></i> Top 10 States by Avg Modal Price</h3>
+                <canvas id="stateChart"></canvas>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead><tr><th>State</th><th>Commodity</th><th>Min Price</th><th>Max Price</th><th>Modal Price</th><th>Date</th></tr></thead>
+                <tbody id="tableBody"><tr><td colspan="6" style="text-align:center; padding:2rem;">Loading data...</td></tr></tbody>
+            </table>
+        </div>
+        <footer><i class="fas fa-chart-line"></i> Data source: Agricultural commodity prices | Last updated: June 2023</footer>
+    </div>
+
+    <script>
+        // Authentication check
+        (function() {
+            const isLoggedIn = sessionStorage.getItem('isLoggedIn');
+            const userData = sessionStorage.getItem('user');
+            if (!isLoggedIn || !userData) {
+                window.location.href = 'login.html';
+                return;
+            }
+            const user = JSON.parse(userData);
+            document.getElementById('userName').textContent = user.name || user.email.split('@')[0];
+        })();
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            sessionStorage.clear();
+            window.location.href = 'login.html';
+        });
+
+        // Sample data (first 100 records for demo - you can add all 300+ records)
+        const rawData = [
+            {state:"Maharashtra", commodity:"Wheat", min:2172, max:2399, modal:2300, date:"6/6/2023"},
+            {state:"Maharashtra", commodity:"Tomato", min:1000, max:1500, modal:1250, date:"6/6/2023"},
+            {state:"Uttar Pradesh", commodity:"Potato", min:800, max:820, modal:810, date:"6/6/2023"},
+            {state:"Rajasthan", commodity:"Wheat", min:2040, max:2668, modal:2300, date:"6/6/2023"},
+            {state:"Rajasthan", commodity:"Onion", min:476, max:1043, modal:617, date:"6/6/2023"},
+            {state:"Haryana", commodity:"Tomato", min:500, max:800, modal:700, date:"6/6/2023"},
+            {state:"West Bengal", commodity:"Wheat", min:2150, max:2250, modal:2200, date:"6/6/2023"},
+            {state:"Himachal Pradesh", commodity:"Tomato", min:1100, max:1300, modal:1200, date:"6/6/2023"},
+            {state:"Gujarat", commodity:"Wheat", min:2040, max:3050, modal:2545, date:"6/6/2023"},
+            {state:"Kerala", commodity:"Onion", min:2000, max:2400, modal:2000, date:"6/6/2023"},
+            {state:"Madhya Pradesh", commodity:"Wheat", min:1900, max:2505, modal:2050, date:"6/6/2023"},
+            {state:"Punjab", commodity:"Tomato", min:200, max:800, modal:600, date:"6/6/2023"},
+            {state:"Nagaland", commodity:"Onion", min:2500, max:3500, modal:3000, date:"6/6/2023"},
+            {state:"Karnataka", commodity:"Potato", min:1200, max:1500, modal:1300, date:"6/6/2023"},
+            {state:"Bihar", commodity:"Potato", min:800, max:1000, modal:900, date:"6/6/2023"},
+            {state:"Assam", commodity:"Potato", min:885, max:1020, modal:985, date:"6/6/2023"},
+            {state:"Delhi", commodity:"Onion", min:800, max:1300, modal:1100, date:"6/6/2023"},
+            {state:"Jammu & Kashmir", commodity:"Potato", min:1200, max:1400, modal:1300, date:"6/6/2023"},
+            {state:"Orissa", commodity:"Tomato", min:2700, max:3000, modal:2800, date:"6/6/2023"},
+            {state:"Chhattisgarh", commodity:"Wheat", min:1800, max:2000, modal:1900, date:"6/6/2023"},
+            {state:"Andhra Pradesh", commodity:"Potato", min:1800, max:1800, modal:1800, date:"6/6/2023"},
+            {state:"Telangana", commodity:"Tomato", min:1500, max:2000, modal:1750, date:"6/6/2023"},
+            {state:"Tamil Nadu", commodity:"Onion", min:1800, max:2200, modal:2000, date:"6/6/2023"},
+            {state:"Uttarakhand", commodity:"Wheat", min:2100, max:2300, modal:2200, date:"6/6/2023"},
+            {state:"Goa", commodity:"Potato", min:2000, max:2200, modal:2100, date:"6/6/2023"}
+        ];
+
+        let filteredData = [...rawData];
+        let commodityChart, stateChart;
+
+        function populateFilters() {
+            const states = [...new Set(rawData.map(d => d.state))].sort();
+            const commodities = [...new Set(rawData.map(d => d.commodity))].sort();
+            const stateSelect = document.getElementById('stateFilter');
+            const commoditySelect = document.getElementById('commodityFilter');
+            states.forEach(s => { const opt = document.createElement('option'); opt.value = s; opt.textContent = s; stateSelect.appendChild(opt); });
+            commodities.forEach(c => { const opt = document.createElement('option'); opt.value = c; opt.textContent = c; commoditySelect.appendChild(opt); });
+        }
+
+        function applyFilters() {
+            const state = document.getElementById('stateFilter').value;
+            const commodity = document.getElementById('commodityFilter').value;
+            const minPrice = parseFloat(document.getElementById('minPriceFilter').value);
+            const maxPrice = parseFloat(document.getElementById('maxPriceFilter').value);
+            filteredData = rawData.filter(r => {
+                if (state !== 'ALL' && r.state !== state) return false;
+                if (commodity !== 'ALL' && r.commodity !== commodity) return false;
+                if (!isNaN(minPrice) && r.modal < minPrice) return false;
+                if (!isNaN(maxPrice) && r.modal > maxPrice) return false;
+                return true;
+            });
+            updateDashboard();
+        }
+
+        function resetFilters() {
+            document.getElementById('stateFilter').value = 'ALL';
+            document.getElementById('commodityFilter').value = 'ALL';
+            document.getElementById('minPriceFilter').value = '';
+            document.getElementById('maxPriceFilter').value = '';
+            applyFilters();
+        }
+
+        function updateDashboard() {
+            const modalPrices = filteredData.map(d => d.modal);
+            const minPrices = filteredData.map(d => d.min);
+            const maxPrices = filteredData.map(d => d.max);
+            const uniqueStates = [...new Set(filteredData.map(d => d.state))];
+            document.getElementById('avgModalKpi').textContent = '₹' + Math.round(modalPrices.reduce((a,b)=>a+b,0)/modalPrices.length).toLocaleString();
+            document.getElementById('avgMinKpi').textContent = '₹' + Math.round(minPrices.reduce((a,b)=>a+b,0)/minPrices.length).toLocaleString();
+            document.getElementById('avgMaxKpi').textContent = '₹' + Math.round(maxPrices.reduce((a,b)=>a+b,0)/maxPrices.length).toLocaleString();
+            document.getElementById('uniqueStatesKpi').textContent = uniqueStates.length;
+            document.getElementById('totalRecordsSpan').textContent = filteredData.length;
+            updateCharts();
+            updateTable();
+        }
+
+        function updateCharts() {
+            const commodityMap = new Map();
+            filteredData.forEach(r => {
+                if (!commodityMap.has(r.commodity)) commodityMap.set(r.commodity, {total:0, count:0});
+                const c = commodityMap.get(r.commodity);
+                c.total += r.modal; c.count++;
+            });
+            const commodities = Array.from(commodityMap.keys()).sort();
+            const avgPrices = commodities.map(c => commodityMap.get(c).total / commodityMap.get(c).count);
+            
+            const stateMap = new Map();
+            filteredData.forEach(r => {
+                if (!stateMap.has(r.state)) stateMap.set(r.state, {total:0, count:0});
+                const s = stateMap.get(r.state);
+                s.total += r.modal; s.count++;
+            });
+            const topStates = Array.from(stateMap.entries())
+                .map(([state, data]) => ({ state, avg: data.total/data.count }))
+                .sort((a,b) => b.avg - a.avg).slice(0,10);
+            
+            if (commodityChart) commodityChart.destroy();
+            if (stateChart) stateChart.destroy();
+            
+            commodityChart = new Chart(document.getElementById('commodityChart'), {
+                type: 'bar',
+                data: { labels: commodities, datasets: [{ label: 'Avg Modal Price (₹)', data: avgPrices, backgroundColor: '#2b7a4b', borderRadius: 8 }] },
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+            });
+            
+            stateChart = new Chart(document.getElementById('stateChart'), {
+                type: 'bar',
+                data: { labels: topStates.map(s => s.state), datasets: [{ label: 'Avg Modal Price (₹)', data: topStates.map(s => s.avg), backgroundColor: '#3498db', borderRadius: 8 }] },
+                options: { responsive: true, maintainAspectRatio: true, plugins: { legend: { position: 'top' } } }
+            });
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('tableBody');
+            if (filteredData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding:2rem;">No records found</td></tr>';
+                return;
+            }
+            tbody.innerHTML = filteredData.slice(0, 100).map(r => `
+                <tr>
+                    <td>${r.state}</td>
+                    <td>${r.commodity}</td>
+                    <td>₹${r.min.toLocaleString()}</td>
+                    <td>₹${r.max.toLocaleString()}</td>
+                    <td><strong>₹${r.modal.toLocaleString()}</strong></td>
+                    <td>${r.date}</td>
+                </tr>
+            `).join('');
+        }
+
+        function exportToCSV() {
+            const headers = ['State','Commodity','Min Price','Max Price','Modal Price','Date'];
+            const rows = filteredData.map(r => [r.state, r.commodity, r.min, r.max, r.modal, r.date]);
+            const csv = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+            const blob = new Blob([csv], {type: 'text/csv'});
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `agriprice_export_${new Date().toISOString().slice(0,19)}.csv`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+        }
+
+        document.getElementById('stateFilter').addEventListener('change', applyFilters);
+        document.getElementById('commodityFilter').addEventListener('change', applyFilters);
+        document.getElementById('minPriceFilter').addEventListener('input', applyFilters);
+        document.getElementById('maxPriceFilter').addEventListener('input', applyFilters);
+        document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+        document.getElementById('exportBtn').addEventListener('click', exportToCSV);
+        
+        populateFilters();
+        updateDashboard();
+    </script>
+</body>
+</html>
